@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edificio Concepto Style Ñuñoa — Control de Personal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- html2pdf.js para exportación directa a PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        page: '#E9EDF2',
+                        slateDark: '#2B313B',
+                        slateDeep: '#1F242D',
+                        sandAccent: '#E0C097',
+                        mintAccent: '#86C8B5',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #E9EDF2;
+            color: #1F242D;
+        }
+
+        /* Estilos para impresión y exportación PDF en formato Carta Horizontal */
+        @media print {
+            body {
+                background-color: #FFFFFF !important;
+                color: #1F242D !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-container {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .print-shadow-none {
+                box-shadow: none !important;
+                border-color: #E2E8F0 !important;
+            }
+            .page-break-inside-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            @page {
+                size: letter landscape;
+                margin: 10mm;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.2s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(3px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-slateDark selection:text-white">
+
+    <!-- 1. Top Header Bar: fondo claro/translúcido con logo original oscuro -->
+    <header class="bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-16 md:h-20 flex items-center justify-between gap-4">
+            <!-- Izquierda: Logo sin filtro oscuro/invert -->
+            <a href="#" class="flex items-center shrink-0 focus:outline-none" title="Edificio Concepto Style Ñuñoa">
+                <img
+                    src="assets/images/personal/logo-concepto-style.svg"
+                    alt="Edificio Concepto Style Ñuñoa"
+                    class="h-10 md:h-12 w-auto object-contain"
+                    onerror="this.style.display='none'; document.getElementById('nav-logo-fallback').classList.remove('hidden');"
+                >
+                <div id="nav-logo-fallback" class="hidden leading-none text-slateDeep">
+                    <span class="block text-[9px] font-medium tracking-[0.22em] uppercase text-slate-600">Edificio</span>
+                    <span class="block text-sm md:text-base font-semibold tracking-[0.14em] uppercase mt-0.5">Concepto Style</span>
+                    <span class="block text-[9px] font-medium tracking-[0.22em] uppercase text-slate-600 text-center mt-0.5">Ñuñoa</span>
+                </div>
+            </a>
+
+            <!-- Derecha: Indicador sutil con punto esmeralda -->
+            <div class="flex items-center gap-3">
+                <span class="hidden sm:inline-block text-xs text-slate-500 font-medium">
+                    RUT 53.336.514-0
+                </span>
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F1F5F9] border border-slate-200/90 text-xs font-medium text-slateDark">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
+                    <span>Gestión de personal</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notificación Toast (sin alert()) -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden no-print">
+        <div class="bg-slateDark text-white px-5 py-3.5 rounded-xl border border-white/10 flex items-center gap-3 text-xs tracking-wide shadow-xl">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-mintAccent shrink-0"></i>
+            <span id="toast-message">Documento PDF generado correctamente.</span>
+        </div>
+    </div>
+
+    <!-- Contenedor Principal (Área exportable a PDF) -->
+    <main id="pdf-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-10 py-6 md:py-8 space-y-5 print-container">
+
+        <!-- Cabecera exclusiva para impresión / PDF -->
+        <div class="hidden print-only mb-4 pb-4 border-b border-slate-300">
+            <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <img
+                        src="assets/images/personal/logo-concepto-style.svg"
+                        alt="Edificio Concepto Style Ñuñoa"
+                        class="h-10 w-auto object-contain"
+                        onerror="this.style.display='none'; document.getElementById('pdf-logo-fallback').classList.remove('hidden');"
+                    >
+                    <div id="pdf-logo-fallback" class="hidden leading-none text-slateDeep">
+                        <span class="block text-[9px] font-medium tracking-[0.2em] uppercase">Edificio</span>
+                        <span class="block text-sm font-semibold tracking-[0.12em] uppercase">Concepto Style</span>
+                        <span class="block text-[9px] font-medium tracking-[0.2em] uppercase">Ñuñoa</span>
+                    </div>
+                    <span class="h-8 w-px bg-slate-300"></span>
+                    <div>
+                        <h2 class="font-serif text-xl font-medium text-slateDeep">Datos del Personal — Turno Octubre</h2>
+                        <p class="text-[11px] text-slate-600 mt-0.5">
+                            Comunidad Edificio Concepto Style · Alcalde Eduardo Castillo Velasco 2958, Ñuñoa · RUT 53.336.514-0
+                        </p>
+                    </div>
+                </div>
+                <div class="text-right text-[11px] text-slate-600">
+                    <p class="font-semibold text-slateDeep">Reporte Oficial</p>
+                    <p id="pdf-date"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Split Hero Card (exacto al estilo de la captura) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden grid grid-cols-1 lg:grid-cols-2 page-break-inside-avoid print-shadow-none no-print">
+            <!-- Lado Izquierdo -->
+            <div class="p-8 md:p-12 bg-gradient-to-br from-white to-[#F7F8FA] flex flex-col justify-between gap-8">
+                <div>
+                    <!-- Eyebrow -->
+                    <div class="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5B6B82]">
+                        <span class="w-7 h-px bg-[#5B6B82]/60 inline-block"></span>
+                        <span>Comunidad &amp; Administración</span>
+                    </div>
+
+                    <!-- Título Serif -->
+                    <h1 class="font-serif text-4xl md:text-5xl font-normal text-slateDeep leading-[1.12] tracking-tight mt-5">
+                        Datos del Personal
+                    </h1>
+
+                    <!-- Subtítulo -->
+                    <p class="text-sm md:text-[15px] text-slate-600 leading-relaxed mt-4 max-w-md">
+                        Consulta la dotación, turnos, contratos y tipos de pago de la Comunidad Edificio Concepto Style Ñuñoa.
+                    </p>
+                </div>
+
+                <!-- Metadata inferior -->
+                <div class="pt-4 border-t border-slate-200/70 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                    <span>Dirección: <strong class="font-medium text-slate-700">Alcalde Eduardo Castillo Velasco 2958, Ñuñoa</strong></span>
+                    <span class="text-slate-300">•</span>
+                    <span>RUT: <strong class="font-medium text-slate-700">53.336.514-0</strong></span>
+                    <span class="text-slate-300">•</span>
+                    <span>Actualizado: <strong class="font-medium text-slate-700">Turno Octubre</strong></span>
+                </div>
+            </div>
+
+            <!-- Lado Derecho: Silueta arquitectónica + Tarjeta flotante oscura 2x2 -->
+            <div class="relative min-h-[240px] lg:min-h-[300px] bg-gradient-to-br from-[#DCE3EC] via-[#E8EDF2] to-[#C9D2DC] flex items-center justify-center p-6 md:p-8 overflow-hidden">
+                <!-- Silueta arquitectónica sutil SVG -->
+                <svg class="absolute inset-0 w-full h-full object-cover opacity-[0.18] pointer-events-none" viewBox="0 0 600 360" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                    <!-- Edificio izquierdo -->
+                    <rect x="20" y="90" width="140" height="270" fill="#64748B"/>
+                    <g fill="#E8EDF2" opacity="0.7">
+                        <rect x="38" y="112" width="22" height="16"/><rect x="74" y="112" width="22" height="16"/><rect x="110" y="112" width="22" height="16"/>
+                        <rect x="38" y="144" width="22" height="16"/><rect x="74" y="144" width="22" height="16"/><rect x="110" y="144" width="22" height="16"/>
+                        <rect x="38" y="176" width="22" height="16"/><rect x="74" y="176" width="22" height="16"/><rect x="110" y="176" width="22" height="16"/>
+                        <rect x="38" y="208" width="22" height="16"/><rect x="74" y="208" width="22" height="16"/><rect x="110" y="208" width="22" height="16"/>
+                        <rect x="38" y="240" width="22" height="16"/><rect x="74" y="240" width="22" height="16"/><rect x="110" y="240" width="22" height="16"/>
+                        <rect x="38" y="272" width="22" height="16"/><rect x="74" y="272" width="22" height="16"/><rect x="110" y="272" width="22" height="16"/>
+                    </g>
+                    <!-- Edificio central -->
+                    <rect x="190" y="130" width="160" height="230" fill="#475569"/>
+                    <g fill="#E8EDF2" opacity="0.55">
+                        <rect x="208" y="152" width="124" height="6"/>
+                        <rect x="208" y="182" width="124" height="6"/>
+                        <rect x="208" y="212" width="124" height="6"/>
+                        <rect x="208" y="242" width="124" height="6"/>
+                        <rect x="208" y="272" width="124" height="6"/>
+                        <rect x="208" y="302" width="124" height="6"/>
+                    </g>
+                    <!-- Edificio derecho -->
+                    <rect x="380" y="55" width="190" height="305" fill="#334155"/>
+                    <g fill="#E8EDF2" opacity="0.5">
+                        <rect x="402" y="80" width="38" height="20"/><rect x="456" y="80" width="38" height="20"/><rect x="510" y="80" width="38" height="20"/>
+                        <rect x="402" y="116" width="38" height="20"/><rect x="456" y="116" width="38" height="20"/><rect x="510" y="116" width="38" height="20"/>
+                        <rect x="402" y="152" width="38" height="20"/><rect x="456" y="152" width="38" height="20"/><rect x="510" y="152" width="38" height="20"/>
+                        <rect x="402" y="188" width="38" height="20"/><rect x="456" y="188" width="38" height="20"/><rect x="510" y="188" width="38" height="20"/>
+                        <rect x="402" y="224" width="38" height="20"/><rect x="456" y="224" width="38" height="20"/><rect x="510" y="224" width="38" height="20"/>
+                    </g>
+                    <!-- Línea de suelo -->
+                    <rect x="0" y="346" width="600" height="14" fill="#1F242D" opacity="0.45"/>
+                </svg>
+
+                <!-- Tarjeta Flotante Oscura 2x2 -->
+                <div class="relative z-10 bg-slateDark/95 backdrop-blur-sm text-white rounded-xl p-6 shadow-xl w-full max-w-sm border border-white/10">
+                    <div class="grid grid-cols-2">
+                        <!-- Top-left -->
+                        <div class="pr-4 pb-5 border-r border-b border-white/10">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-300">Dotación Total</p>
+                            <p id="kpi-total" class="font-serif text-3xl md:text-4xl font-normal text-white mt-1.5 leading-none">12</p>
+                        </div>
+                        <!-- Top-right -->
+                        <div class="pl-5 pb-5 border-b border-white/10">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-300">Indefinido</p>
+                            <p id="kpi-indefinido" class="font-serif text-3xl md:text-4xl font-normal text-sandAccent mt-1.5 leading-none">8</p>
+                        </div>
+                        <!-- Bottom-left -->
+                        <div class="pr-4 pt-5 border-r border-white/10">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-300">Plazo Fijo</p>
+                            <p id="kpi-plazo-fijo" class="font-serif text-3xl md:text-4xl font-normal text-mintAccent mt-1.5 leading-none">3</p>
+                        </div>
+                        <!-- Bottom-right -->
+                        <div class="pl-5 pt-5">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-300">Mensual / Diario</p>
+                            <p id="kpi-pago" class="font-serif text-3xl md:text-4xl font-normal text-white mt-1.5 leading-none">7 / 5</p>
+                        </div>
+                    </div>
+                    <p id="kpi-filter-note" class="hidden mt-3 pt-2.5 border-t border-white/10 text-[10px] text-slate-300 tracking-wide text-center">
+                        Mostrando <span id="kpi-filtered-count" class="text-white font-semibold">12</span> de 12 en pantalla
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Action Strip Card -->
+        <section class="bg-white rounded-xl p-5 md:p-6 shadow-sm border border-gray-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
+            <div>
+                <h2 class="font-serif text-xl font-medium text-slateDeep">¿Necesitas el reporte oficial?</h2>
+                <p class="text-xs md:text-sm text-slate-500 mt-0.5">
+                    Descarga la nómina completa en PDF tamaño Carta horizontal o imprímela directamente.
+                </p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+                <button
+                    onclick="window.print()"
+                    class="inline-flex items-center gap-2 border border-gray-300 text-slateDark hover:bg-gray-50 px-4 py-2.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+                >
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>Imprimir</span>
+                </button>
+                <button
+                    id="btn-download-pdf"
+                    onclick="exportToPDF()"
+                    class="inline-flex items-center gap-2 bg-slateDark hover:bg-slateDeep text-white px-5 py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer shadow-sm"
+                >
+                    <span id="pdf-btn-text">Descargar PDF →</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. Controls & Data Section -->
+        <section class="bg-white rounded-xl shadow-sm border border-gray-200/80 p-5 md:p-6 print-shadow-none">
+            <!-- Controles (No se imprimen) -->
+            <div class="space-y-4 mb-6 pb-5 border-b border-slate-200/80 no-print">
+                <!-- Buscador + Limpiar + Toggle Vista -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="relative flex-1 max-w-lg">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input
+                            type="text"
+                            id="search-input"
+                            oninput="applyFilters()"
+                            placeholder="Buscar por nombre, cargo, horario, contrato o tipo de pago..."
+                            class="w-full pl-10 pr-4 py-2.5 text-sm bg-[#F8FAFC] border border-slate-200 rounded-lg text-slateDeep placeholder:text-slate-400 focus:outline-none focus:border-slateDark focus:bg-white transition-colors"
+                        >
+                    </div>
+
+                    <div class="flex items-center gap-3 self-start sm:self-auto">
+                        <button
+                            onclick="resetFilters()"
+                            id="btn-reset-filters"
+                            class="hidden text-xs font-medium text-slate-500 hover:text-slateDeep underline underline-offset-4 cursor-pointer"
+                        >
+                            Limpiar filtros
+                        </button>
+                        <div class="inline-flex items-center p-1 bg-[#F1F5F9] rounded-lg border border-slate-200/80">
+                            <button onclick="setView('table')" id="view-btn-table" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-slateDeep shadow-sm transition-all cursor-pointer">
+                                <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                                <span>Tabla</span>
+                            </button>
+                            <button onclick="setView('cards')" id="view-btn-cards" class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-slate-500 hover:text-slateDeep transition-all cursor-pointer">
+                                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                                <span>Tarjetas</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtros combinables -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <label class="flex flex-col gap-1">
+                        <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Modalidad</span>
+                        <select id="workload-filter" onchange="setWorkloadFilter(this.value)" class="w-full px-3 py-2 rounded-lg text-xs text-slate-600 bg-white border border-slate-200 focus:outline-none focus:border-slateDark">
+                            <option value="TODOS">Todos</option>
+                            <option value="JORNADA_COMPLETA">Jornada completa</option>
+                            <option value="PART_TIME">Part-Time</option>
+                        </select>
+                    </label>
+
+                    <label class="flex flex-col gap-1">
+                        <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Turno</span>
+                        <select id="shift-filter" onchange="setShiftFilter(this.value)" class="w-full px-3 py-2 rounded-lg text-xs text-slate-600 bg-white border border-slate-200 focus:outline-none focus:border-slateDark">
+                            <option value="TODOS">Todos</option>
+                            <option value="SEMANA_MANANA">Semana mañana</option>
+                            <option value="SEMANA_TARDE">Semana tarde</option>
+                            <option value="SEMANA_NOCHE">Semana noche</option>
+                            <option value="FIN_DE_SEMANA_MANANA">FDS mañana</option>
+                            <option value="FIN_DE_SEMANA_NOCHE">FDS noche</option>
+                            <option value="MIXTO">Mixto</option>
+                        </select>
+                    </label>
+
+                    <label class="flex flex-col gap-1">
+                        <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Contrato</span>
+                        <select id="contract-filter" onchange="setContractFilter(this.value)" class="w-full px-3 py-2 rounded-lg text-xs text-slate-600 bg-white border border-slate-200 focus:outline-none focus:border-slateDark">
+                            <option value="TODOS">Todos</option>
+                            <option value="INDEFINIDO">Indefinido</option>
+                            <option value="PLAZO FIJO">Plazo Fijo</option>
+                            <option value="—">Por Definir</option>
+                        </select>
+                    </label>
+
+                    <label class="flex flex-col gap-1">
+                        <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Pago</span>
+                        <select id="payment-filter" onchange="setPaymentFilter(this.value)" class="w-full px-3 py-2 rounded-lg text-xs text-slate-600 bg-white border border-slate-200 focus:outline-none focus:border-slateDark">
+                            <option value="TODOS">Todos</option>
+                            <option value="MENSUAL">Mensual</option>
+                            <option value="DIARIO">Diario</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Cabecera de resultados -->
+            <div class="flex items-center justify-between mb-3 px-1">
+                <h3 class="text-xs font-semibold uppercase tracking-[0.14em] text-slateDark">
+                    Nómina de Personal — Turno Octubre
+                </h3>
+                <span class="text-xs text-slate-500" id="results-count">
+                    Mostrando 12 de 12 colaboradores
+                </span>
+            </div>
+
+            <!-- Vista de Tabla (6 columnas limpias) -->
+            <div id="table-view" class="overflow-x-auto fade-in">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 bg-[#F8FAFC] text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-500">
+                            <th class="py-3 px-4 rounded-tl-lg">Colaborador</th>
+                            <th class="py-3 px-3">Cargo</th>
+                            <th class="py-3 px-3">Horario</th>
+                            <th class="py-3 px-3 whitespace-nowrap">Contrato</th>
+                            <th class="py-3 px-3 whitespace-nowrap">Fecha Ingreso</th>
+                            <th class="py-3 px-4 whitespace-nowrap rounded-tr-lg">Tipo de Pago</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body" class="divide-y divide-slate-100 text-xs sm:text-[13px]">
+                        <!-- Filas generadas dinámicamente -->
+                    </tbody>
+                </table>
+                <div id="empty-state-table" class="hidden py-14 px-6 text-center">
+                    <p class="font-serif text-lg text-slateDeep">No se encontraron colaboradores</p>
+                    <p class="text-xs text-slate-500 mt-1">Prueba ajustando el texto de búsqueda o los filtros activos.</p>
+                </div>
+            </div>
+
+            <!-- Vista de Tarjetas -->
+            <div id="cards-view" class="hidden fade-in">
+                <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Tarjetas generadas dinámicamente -->
+                </div>
+                <div id="empty-state-cards" class="hidden py-14 px-6 text-center">
+                    <p class="font-serif text-lg text-slateDeep">No se encontraron colaboradores</p>
+                    <p class="text-xs text-slate-500 mt-1">Prueba ajustando el texto de búsqueda o los filtros activos.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer discreto -->
+        <footer class="pt-2 pb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-slate-500 page-break-inside-avoid">
+            <p>Comunidad Edificio Concepto Style · Alcalde Eduardo Castillo Velasco 2958, Ñuñoa · RUT 53.336.514-0</p>
+            <p class="font-medium text-slate-600">Control de Personal · Turno Octubre</p>
+        </footer>
+    </main>
+
+    <!-- Modal de Detalle del Colaborador -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden no-print" aria-modal="true" role="dialog">
+        <div class="fixed inset-0 bg-slateDeep/60 backdrop-blur-[2px] transition-opacity" onclick="closeModal()"></div>
+        <div class="fixed inset-0 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl border border-slate-200 max-w-xl w-full overflow-hidden fade-in shadow-2xl">
+                <div class="bg-slateDark text-white px-6 py-4 flex items-center justify-between">
+                    <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200">Ficha del Colaborador</span>
+                    <button onclick="closeModal()" class="text-slate-300 hover:text-white transition-colors cursor-pointer" aria-label="Cerrar">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="p-5 sm:p-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-[160px_minmax(0,1fr)] gap-5 items-center">
+                        <div id="modal-avatar" class="w-40 h-40 mx-auto sm:mx-0 rounded-xl bg-slateDark text-white flex items-center justify-center text-xl font-serif font-medium shrink-0 overflow-hidden relative border border-slate-200">
+                            <!-- Iniciales o foto -->
+                        </div>
+                        <div class="min-w-0 text-center sm:text-left">
+                            <span id="modal-shift-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#F1F5F9] text-slateDark border border-slate-200"></span>
+                            <h3 id="modal-name" class="font-serif text-2xl font-medium text-slateDeep mt-2 leading-tight"></h3>
+                            <p id="modal-role" class="text-sm font-medium text-slate-500 mt-1"></p>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 rounded-xl bg-[#F8FAFC] border border-slate-200 px-4 py-3.5">
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Horario Asignado</p>
+                        <p id="modal-schedule" class="text-slateDeep font-medium text-sm mt-1 leading-relaxed"></p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4 mt-5">
+                        <div class="rounded-xl border border-slate-200 px-4 py-3">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 mb-2">Contrato</p>
+                            <div id="modal-contract"></div>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 px-4 py-3">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 mb-2">Fecha Ingreso</p>
+                            <p id="modal-date" class="text-slateDeep font-semibold text-sm tabular-nums"></p>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 px-4 py-3">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 mb-2">Tipo de Pago</p>
+                            <div id="modal-payment"></div>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 px-4 py-3">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 mb-2">Modalidad</p>
+                            <p id="modal-workload" class="text-slateDeep font-semibold text-sm"></p>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-slate-200 flex justify-end">
+                        <button onclick="closeModal()" class="px-5 py-2 rounded-lg text-xs font-semibold bg-slateDark text-white hover:bg-slateDeep transition-colors cursor-pointer">
+                            Cerrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let STAFF_DATA = [];
+
+        let shiftFilter = 'TODOS';
+        let contractFilter = 'TODOS';
+        let paymentFilter = 'TODOS';
+        let workloadFilter = 'TODOS';
+        let currentView = 'table';
+
+        function getContractBadge(contract) {
+            if (contract === 'INDEFINIDO') {
+                return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-slateDark text-white">INDEFINIDO</span>`;
+            }
+            if (contract === 'PLAZO FIJO') {
+                return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200">PLAZO FIJO</span>`;
+            }
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200">Por definir</span>`;
+        }
+
+        function getPaymentBadge(paymentType) {
+            if (paymentType === 'MENSUAL') {
+                return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-slate-100 text-slateDark border border-slate-200">MENSUAL</span>`;
+            }
+            return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200">DIARIO</span>`;
+        }
+
+        function formatShift(shift) {
+            const labels = {
+                SEMANA_MANANA: 'Semana mañana',
+                SEMANA_TARDE: 'Semana tarde',
+                SEMANA_NOCHE: 'Semana noche',
+                FIN_DE_SEMANA_MANANA: 'FDS mañana',
+                FIN_DE_SEMANA_NOCHE: 'FDS noche',
+                MIXTO: 'Mixto'
+            };
+            return labels[shift] || shift;
+        }
+
+        function formatWorkload(workloadType) {
+            const labels = {
+                JORNADA_COMPLETA: 'Jornada completa',
+                PART_TIME: 'Part-Time'
+            };
+            return labels[workloadType] || workloadType;
+        }
+
+        function getAvatarHTML(person, sizeClasses = "w-9 h-9 text-xs rounded-lg") {
+            if (person.hasPhoto) {
+                return `
+                    <div class="relative ${sizeClasses} bg-slateDark text-white font-serif font-medium flex items-center justify-center shrink-0 overflow-hidden border border-slate-200">
+                        <span class="select-none">${person.initials}</span>
+                        <img
+                            src="${person.photoUrl}"
+                            alt="${person.name}"
+                            class="absolute inset-0 w-full h-full object-cover object-top"
+                            onerror="this.style.display='none'"
+                        >
+                    </div>
+                `;
+            }
+            return `
+                <div class="${sizeClasses} bg-[#EEF2F6] text-slateDark border border-slate-200/80 font-serif font-medium flex items-center justify-center shrink-0 select-none">
+                    ${person.initials}
+                </div>
+            `;
+        }
+
+        function getFilteredData() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            return STAFF_DATA.filter(person => {
+                const matchShift = shiftFilter === 'TODOS' || person.shift === shiftFilter;
+                const matchContract = contractFilter === 'TODOS' || person.contract === contractFilter;
+                const matchPayment = paymentFilter === 'TODOS' || person.paymentType === paymentFilter;
+                const matchWorkload = workloadFilter === 'TODOS' || person.workloadType === workloadFilter;
+                const matchQuery = !query ||
+                    person.name.toLowerCase().includes(query) ||
+                    person.role.toLowerCase().includes(query) ||
+                    person.schedule.toLowerCase().includes(query) ||
+                    person.contract.toLowerCase().includes(query) ||
+                    person.paymentType.toLowerCase().includes(query);
+                return matchShift && matchContract && matchPayment && matchWorkload && matchQuery;
+            });
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('table-body');
+            const emptyState = document.getElementById('empty-state-table');
+            document.getElementById('results-count').textContent = `Mostrando ${data.length} de ${STAFF_DATA.length} colaboradores`;
+
+            if (data.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            tbody.innerHTML = data.map(person => `
+                <tr class="hover:bg-[#F8FAFC] transition-colors cursor-pointer group" onclick="openModal(${person.id})">
+                    <td class="py-3.5 px-4">
+                        <div class="flex items-center gap-3">
+                            ${getAvatarHTML(person)}
+                            <div class="min-w-0">
+                                <p class="font-semibold text-slateDeep text-xs sm:text-[13px] group-hover:underline underline-offset-2">${person.name}</p>
+                                <p class="text-[10px] text-slate-400 uppercase tracking-wider mt-0.5">${formatShift(person.shift)}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-3 text-xs font-medium text-slate-700">${person.role}</td>
+                    <td class="py-3.5 px-3 text-xs text-slate-600">${person.schedule}</td>
+                    <td class="py-3.5 px-3 whitespace-nowrap">${getContractBadge(person.contract)}</td>
+                    <td class="py-3.5 px-3 whitespace-nowrap text-xs font-medium text-slateDeep tabular-nums">${person.startDate}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">${getPaymentBadge(person.paymentType)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderCards(data) {
+            const grid = document.getElementById('cards-grid');
+            const emptyState = document.getElementById('empty-state-cards');
+
+            if (data.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = data.map(person => `
+                <article onclick="openModal(${person.id})" class="bg-[#F8FAFC]/70 border border-slate-200/90 rounded-xl p-5 hover:bg-white hover:border-slateDark hover:shadow-sm transition-all cursor-pointer flex flex-col justify-between page-break-inside-avoid">
+                    <div>
+                        <div class="flex items-start justify-between gap-3">
+                            ${getAvatarHTML(person, "w-12 h-12 text-sm rounded-xl")}
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-white text-slate-600 border border-slate-200">
+                                ${formatShift(person.shift)}
+                            </span>
+                        </div>
+                        <div class="mt-4">
+                            <h3 class="font-serif text-lg font-medium text-slateDeep leading-snug">${person.name}</h3>
+                            <p class="text-[11px] font-medium text-slate-500 mt-0.5">${person.role}</p>
+                        </div>
+                        <div class="mt-3 flex items-start gap-2 text-xs text-slate-600">
+                            <i data-lucide="clock" class="w-3.5 h-3.5 text-slateDark shrink-0 mt-0.5"></i>
+                            <span>${person.schedule}</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3.5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            ${getContractBadge(person.contract)}
+                            ${getPaymentBadge(person.paymentType)}
+                        </div>
+                        <span class="text-[11px] font-medium text-slate-500 tabular-nums">${person.startDate}</span>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function updateHeroStats(filtered) {
+            const note = document.getElementById('kpi-filter-note');
+            if (filtered.length !== STAFF_DATA.length) {
+                document.getElementById('kpi-filtered-count').textContent = filtered.length;
+                note.classList.remove('hidden');
+            } else {
+                note.classList.add('hidden');
+            }
+        }
+
+        function updateFilterButtons() {
+            document.getElementById('workload-filter').value = workloadFilter;
+            document.getElementById('shift-filter').value = shiftFilter;
+            document.getElementById('contract-filter').value = contractFilter;
+            document.getElementById('payment-filter').value = paymentFilter;
+
+            const hasActive = workloadFilter !== 'TODOS' || shiftFilter !== 'TODOS' || contractFilter !== 'TODOS' || paymentFilter !== 'TODOS' || document.getElementById('search-input').value.trim() !== '';
+            document.getElementById('btn-reset-filters').classList.toggle('hidden', !hasActive);
+        }
+
+        function setWorkloadFilter(val) { workloadFilter = val; applyFilters(); }
+        function setShiftFilter(val) { shiftFilter = val; applyFilters(); }
+        function setContractFilter(val) { contractFilter = val; applyFilters(); }
+        function setPaymentFilter(val) { paymentFilter = val; applyFilters(); }
+
+        function resetFilters() {
+            workloadFilter = 'TODOS';
+            shiftFilter = 'TODOS';
+            contractFilter = 'TODOS';
+            paymentFilter = 'TODOS';
+            document.getElementById('search-input').value = '';
+            document.getElementById('workload-filter').value = 'TODOS';
+            document.getElementById('shift-filter').value = 'TODOS';
+            document.getElementById('contract-filter').value = 'TODOS';
+            document.getElementById('payment-filter').value = 'TODOS';
+            applyFilters();
+        }
+
+        function applyFilters() {
+            updateFilterButtons();
+            const filtered = getFilteredData();
+            updateHeroStats(filtered);
+            renderTable(filtered);
+            renderCards(filtered);
+            lucide.createIcons();
+        }
+
+        function setView(view) {
+            currentView = view;
+            const tableView = document.getElementById('table-view');
+            const cardsView = document.getElementById('cards-view');
+            const btnTable = document.getElementById('view-btn-table');
+            const btnCards = document.getElementById('view-btn-cards');
+
+            if (view === 'table') {
+                tableView.classList.remove('hidden');
+                cardsView.classList.add('hidden');
+                btnTable.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-slateDeep shadow-sm transition-all cursor-pointer';
+                btnCards.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-slate-500 hover:text-slateDeep transition-all cursor-pointer';
+            } else {
+                tableView.classList.add('hidden');
+                cardsView.classList.remove('hidden');
+                btnCards.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-slateDeep shadow-sm transition-all cursor-pointer';
+                btnTable.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-slate-500 hover:text-slateDeep transition-all cursor-pointer';
+            }
+        }
+
+        function openModal(id) {
+            const person = STAFF_DATA.find(p => p.id === id);
+            if (!person) return;
+
+            const avatarContainer = document.getElementById('modal-avatar');
+            if (person.hasPhoto) {
+                avatarContainer.innerHTML = `
+                    <span class="select-none">${person.initials}</span>
+                    <img src="${person.photoUrl}" alt="${person.name}" class="absolute inset-0 w-full h-full object-cover object-top" onerror="this.style.display='none'">
+                `;
+            } else {
+                avatarContainer.innerHTML = `<span class="select-none">${person.initials}</span>`;
+            }
+
+            document.getElementById('modal-shift-badge').textContent = formatShift(person.shift);
+            document.getElementById('modal-name').textContent = person.name;
+            document.getElementById('modal-role').textContent = person.role;
+            document.getElementById('modal-schedule').textContent = person.schedule;
+            document.getElementById('modal-contract').innerHTML = getContractBadge(person.contract);
+            document.getElementById('modal-date').textContent = person.startDate;
+            document.getElementById('modal-payment').innerHTML = getPaymentBadge(person.paymentType);
+            document.getElementById('modal-workload').textContent = formatWorkload(person.workloadType);
+
+            document.getElementById('detail-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+
+        function exportToPDF() {
+            const element = document.getElementById('pdf-content');
+            const btn = document.getElementById('btn-download-pdf');
+            const btnText = document.getElementById('pdf-btn-text');
+
+            btn.disabled = true;
+            btnText.textContent = 'Generando PDF...';
+
+            const opt = {
+                margin:       [8, 8, 8, 8],
+                filename:     'Edificio_Concepto_Style_Personal_Turno_Octubre.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, logging: false, backgroundColor: '#FFFFFF' },
+                jsPDF:        { unit: 'mm', format: 'letter', orientation: 'landscape' }
+            };
+
+            try {
+                if (typeof html2pdf !== 'undefined') {
+                    html2pdf().set(opt).from(element).save().then(() => {
+                        showToast('PDF descargado en formato Carta horizontal.');
+                        btn.disabled = false;
+                        btnText.textContent = 'Descargar PDF →';
+                    }).catch(() => {
+                        btn.disabled = false;
+                        btnText.textContent = 'Descargar PDF →';
+                        window.print();
+                    });
+                } else {
+                    btn.disabled = false;
+                    btnText.textContent = 'Descargar PDF →';
+                    window.print();
+                }
+            } catch (e) {
+                btn.disabled = false;
+                btnText.textContent = 'Descargar PDF →';
+                window.print();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const today = new Date().toLocaleDateString('es-CL', {
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+            });
+            document.getElementById('pdf-date').textContent = `Emitido: ${today}`;
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeModal();
+            });
+
+            try {
+                const response = await fetch('./data/personal.json');
+                if (!response.ok) throw new Error(`No se pudo cargar personal.json (${response.status})`);
+                STAFF_DATA = await response.json();
+                applyFilters();
+            } catch (error) {
+                console.error(error);
+                showToast('No se pudieron cargar los datos de personal.');
+            }
+        });
+    </script>
+</body>
+</html>
