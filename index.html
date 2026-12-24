@@ -428,8 +428,13 @@
             <div class="relative bg-white rounded-2xl border border-slate-200 max-w-xl w-full overflow-hidden fade-in shadow-2xl">
                 <div class="hidden sm:flex bg-slateDark text-white px-6 py-4 items-center justify-between">
                     <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200">Ficha del Colaborador</span>
-                    <button onclick="closeModal()" class="text-slate-300 hover:text-white transition-colors cursor-pointer" aria-label="Cerrar">
-                        <i data-lucide="x" class="w-4 h-4"></i>
+                    <button
+                        type="button"
+                        onclick="closeModal()"
+                        class="w-8 h-8 rounded-md text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center"
+                        aria-label="Cerrar ficha"
+                    >
+                        <i data-lucide="x" class="w-5 h-5"></i>
                     </button>
                 </div>
 
@@ -476,12 +481,6 @@
                             <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 mb-2">Modalidad</p>
                             <p id="modal-workload" class="text-slateDeep font-semibold text-sm"></p>
                         </div>
-                    </div>
-
-                    <div class="mt-5 pt-4 border-t border-slate-200 flex justify-end">
-                        <button onclick="closeModal()" class="px-5 py-2 rounded-lg text-xs font-semibold bg-slateDark text-white hover:bg-slateDeep transition-colors cursor-pointer">
-                            Cerrar
-                        </button>
                     </div>
                 </div>
             </div>

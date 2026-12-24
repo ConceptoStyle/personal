@@ -11,7 +11,7 @@
     "shift": "SEMANA_MANANA",
     "initials": "OF",
     "hasPhoto": true,
-    "photoUrl": "assets/images/personal/logo-concepto-style.svg"
+    "photoUrl": ""
   },
   {
     "id": 2,
@@ -81,7 +81,7 @@
     "shift": "SEMANA_NOCHE",
     "initials": "MA",
     "hasPhoto": true,
-    "photoUrl": "assets/images/personal/logo-concepto-style.svg"
+    "photoUrl": ""
   },
   {
     "id": 7,
@@ -123,7 +123,7 @@
     "shift": "FIN_DE_SEMANA_MANANA",
     "initials": "MA",
     "hasPhoto": true,
-    "photoUrl": "assets/images/personal/logo-concepto-style.svg"
+    "photoUrl": ""
   },
   {
     "id": 10,
@@ -165,7 +165,7 @@
     "shift": "MIXTO",
     "initials": "AV",
     "hasPhoto": true,
-    "photoUrl": "assets/images/personal/logo-concepto-style.svg"
+    "photoUrl": ""
   }
 ]
 
