@@ -426,50 +426,50 @@
         <div class="fixed inset-0 bg-slateDeep/60 backdrop-blur-[2px] transition-opacity" onclick="closeModal()"></div>
         <div class="fixed inset-0 flex items-center justify-center p-4">
             <div class="bg-white rounded-2xl border border-slate-200 max-w-xl w-full overflow-hidden fade-in shadow-2xl">
-                <div class="bg-slateDark text-white px-6 py-4 flex items-center justify-between">
+                <div class="hidden sm:flex bg-slateDark text-white px-6 py-4 items-center justify-between">
                     <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-200">Ficha del Colaborador</span>
                     <button onclick="closeModal()" class="text-slate-300 hover:text-white transition-colors cursor-pointer" aria-label="Cerrar">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
 
-                <div class="p-5 sm:p-6">
-                    <div class="grid grid-cols-1 sm:grid-cols-[160px_minmax(0,1fr)] gap-5 items-center">
-                        <div id="modal-avatar" class="w-40 h-40 mx-auto sm:mx-0 rounded-xl bg-slateDark text-white flex items-center justify-center text-xl font-serif font-medium shrink-0 overflow-hidden relative border border-slate-200">
+                <div class="p-4 sm:p-6 max-h-[calc(100vh-2rem)] overflow-y-auto">
+                    <div class="grid grid-cols-1 sm:grid-cols-[160px_minmax(0,1fr)] gap-3 sm:gap-5 items-center">
+                        <div id="modal-avatar" class="w-28 h-28 sm:w-40 sm:h-40 mx-auto sm:mx-0 rounded-xl bg-slateDark text-white flex items-center justify-center text-xl font-serif font-medium shrink-0 overflow-hidden relative border border-slate-200">
                             <!-- Iniciales o foto -->
                         </div>
                         <div class="min-w-0 text-center sm:text-left">
                             <span id="modal-shift-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#F1F5F9] text-slateDark border border-slate-200"></span>
-                            <h3 id="modal-name" class="font-serif text-2xl font-medium text-slateDeep mt-2 leading-tight"></h3>
-                            <p id="modal-role" class="text-sm font-medium text-slate-500 mt-1"></p>
+                            <h3 id="modal-name" class="font-serif text-xl sm:text-2xl font-medium text-slateDeep mt-2 leading-tight break-words"></h3>
+                            <p id="modal-role" class="text-xs sm:text-sm font-medium text-slate-500 mt-1"></p>
                         </div>
                     </div>
 
-                    <div class="mt-5 rounded-xl bg-[#F8FAFC] border border-slate-200 px-4 py-3.5">
+                    <div class="mt-4 sm:mt-5 rounded-xl bg-[#F8FAFC] border border-slate-200 px-3.5 sm:px-4 py-3 sm:py-3.5">
                         <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Horario Asignado</p>
                         <p id="modal-schedule" class="text-slateDeep font-medium text-sm mt-1 leading-relaxed"></p>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4 mt-5">
-                        <div class="rounded-xl border border-slate-200 px-4 py-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-x-5 sm:gap-y-4 mt-3 sm:mt-5">
+                        <div class="min-h-[72px] rounded-xl border border-slate-200 px-3.5 sm:px-4 py-2.5 sm:py-3">
                             <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 mb-2">Contrato</p>
                             <div id="modal-contract"></div>
                         </div>
-                        <div class="rounded-xl border border-slate-200 px-4 py-3">
+                        <div class="min-h-[72px] rounded-xl border border-slate-200 px-3.5 sm:px-4 py-2.5 sm:py-3">
                             <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 mb-2">Fecha Ingreso</p>
                             <p id="modal-date" class="text-slateDeep font-semibold text-sm tabular-nums"></p>
                         </div>
-                        <div class="rounded-xl border border-slate-200 px-4 py-3">
+                        <div class="min-h-[72px] rounded-xl border border-slate-200 px-3.5 sm:px-4 py-2.5 sm:py-3">
                             <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 mb-2">Tipo de Pago</p>
                             <div id="modal-payment"></div>
                         </div>
-                        <div class="rounded-xl border border-slate-200 px-4 py-3">
+                        <div class="min-h-[72px] rounded-xl border border-slate-200 px-3.5 sm:px-4 py-2.5 sm:py-3">
                             <p class="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400 mb-2">Modalidad</p>
                             <p id="modal-workload" class="text-slateDeep font-semibold text-sm"></p>
                         </div>
                     </div>
 
-                    <div class="mt-5 pt-4 border-t border-slate-200 flex justify-end">
+                    <div class="hidden sm:flex mt-5 pt-4 border-t border-slate-200 justify-end">
                         <button onclick="closeModal()" class="px-5 py-2 rounded-lg text-xs font-semibold bg-slateDark text-white hover:bg-slateDeep transition-colors cursor-pointer">
                             Cerrar
                         </button>
